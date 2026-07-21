@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kruskal vs Prim MST</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .info {
+            padding: 15px;
+            background: #f1f1f1;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .edge-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .edge-table th,
+        .edge-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .edge-table th {
+            background: #eee;
+        }
+
+        input {
+            width: 90px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #222;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #444;
+        }
+
+        .secondary {
+            background: #666;
+            margin-left: 10px;
+        }
+
+        .error {
+            margin-top: 20px;
+            color: #b00020;
+            font-weight: bold;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .card h2 {
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            margin: 8px 0;
+        }
+
+        .mst-edge {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 12px;
+            background: #e8e8e8;
+            border-radius: 6px;
+        }
+
+        .verification {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #e8f5e9;
+        }
+
+        .warning {
+            background: #fff3e0;
+        }
+
+        .complexity {
+            margin-top: 30px;
+        }
+
+        .complexity table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .complexity th,
+        .complexity td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .complexity th {
+            background: #eee;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .edge-table {
+                font-size: 12px;
+            }
+
+            input {
+                width: 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Kruskal's vs Prim's MST</h1>
+
+    <p class="subtitle">
+        Find and compare the Minimum Spanning Tree using both algorithms.
+    </p>
+
+    <div class="info">
+        <strong>Graph Requirements:</strong>
+        7 vertices (0–6) and exactly 9 weighted undirected edges.
+    </div>
+
+    <div id="edgeInputs"></div>
+
+    <button onclick="loadSample()">
+        Load Sample Graph
+    </button>
+
+    <button class="secondary" onclick="calculateMST()">
+        Calculate MST
+    </button>
+
+    <div id="error" class="error"></div>
+
+    <div id="results"></div>
+
+</div>
+
+
+<script>
+
+    const defaultEdges = [
+        [0, 1, 4],
+        [0, 2, 3],
+        [1, 2, 1],
+        [1, 3, 2],
+        [2, 3, 4],
+        [3, 4, 2],
+        [4, 5, 6],
+        [4, 6, 3],
+        [5, 6, 5]
+    ];
+
+
+    function createInputs(edges = defaultEdges) {
+
+        let html = `
+            <h2>Enter 9 Edges</h2>
+
+            <table class="edge-table">
+                <tr>
+                    <th>Edge</th>
+                    <th>Vertex U</th>
+                    <th>Vertex V</th>
+                    <th>Weight</th>
+                </tr>
+        `;
+
+        edges.forEach((edge, index) => {
+
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+
+                    <td>
+                        <input
+                            id="u${index}"
+                            type="number"
+                            min="0"
+                            max="6"
+                            value="${edge[0]}"
+                        >
+                    </td>
+
+                    <td>
+                        <input
+                            id="v${index}"
+                            type="number"
+                            min="0"
+                            max="6"
+                            value="${edge[1]}"
+                        >
+                    </td>
+
+                    <td>
+                        <input
+                            id="w${index}"
+                            type="number"
+                            min="0"
+                            value="${edge[2]}"
+                        >
+                    </td>
+                </tr>
+            `;
+
+        });
+
+        html += "</table>";
+
+        document.getElementById("edgeInputs").innerHTML = html;
+    }
+
+
+    async function loadSample() {
+
+        const response = await fetch("/sample");
+        const data = await response.json();
+
+        const edges = data.edges.map(edge => [
+            edge.u,
+            edge.v,
+            edge.weight
+        ]);
+
+        createInputs(edges);
+
+        document.getElementById("error").textContent = "";
+        document.getElementById("results").innerHTML = "";
+    }
+
+
+    function getEdges() {
+
+        const edges = [];
+
+        for (let i = 0; i < 9; i++) {
+
+            edges.push({
+                u: Number(document.getElementById(`u${i}`).value),
+                v: Number(document.getElementById(`v${i}`).value),
+                weight: Number(document.getElementById(`w${i}`).value)
+            });
+
+        }
+
+        return edges;
+    }
+
+
+    async function calculateMST() {
+
+        const errorElement =
+            document.getElementById("error");
+
+        errorElement.textContent = "";
+
+        const edges = getEdges();
+
+        try {
+
+            const response = await fetch("/calculate", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    vertices: 7,
+                    edges: edges
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                errorElement.textContent = data.error;
+                return;
+            }
+
+            displayResults(data);
+
+        } catch (error) {
+
+            errorElement.textContent =
+                "Unable to connect to the server.";
+
+        }
+
+    }
+
+
+    function formatEdges(edges) {
+
+        return edges.map(edge => {
+
+            return `
+                <span class="mst-edge">
+                    (${edge.u}, ${edge.v}) → ${edge.weight}
+                </span>
+            `;
+
+        }).join("");
+
+    }
+
+
+    function displayResults(data) {
+
+        const kruskal = data.kruskal;
+        const prim = data.prim;
+
+        const verificationClass =
+            data.same_weight
+                ? "success"
+                : "warning";
+
+        const verificationText =
+            data.same_weight
+                ? `✓ Verified: Both algorithms produced the same MST total weight of ${kruskal.total_weight}.`
+                : "⚠ The MST total weights are different. Check whether the graph is connected.";
+
+        document.getElementById("results").innerHTML = `
+
+            <div class="comparison">
+
+                <div class="card">
+
+                    <h2>Kruskal's Algorithm</h2>
+
+                    <p>
+                        <strong>MST Edges:</strong>
+                    </p>
+
+                    <div>
+                        ${formatEdges(kruskal.edges)}
+                    </div>
+
+                    <p>
+                        <strong>Total Weight:</strong>
+                        ${kruskal.total_weight}
+                    </p>
+
+                    <p>
+                        <strong>Execution Time:</strong>
+                        ${kruskal.time_ms} ms
+                    </p>
+
+                </div>
+
+
+                <div class="card">
+
+                    <h2>Prim's Algorithm</h2>
+
+                    <p>
+                        <strong>MST Edges:</strong>
+                    </p>
+
+                    <div>
+                        ${formatEdges(prim.edges)}
+                    </div>
+
+                    <p>
+                        <strong>Total Weight:</strong>
+                        ${prim.total_weight}
+                    </p>
+
+                    <p>
+                        <strong>Execution Time:</strong>
+                        ${prim.time_ms} ms
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="verification ${verificationClass}">
+                ${verificationText}
+            </div>
+
+
+            <div class="complexity">
+
+                <h2>Time Complexity Analysis</h2>
+
+                <table>
+
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Complexity</th>
+                        <th>Explanation</th>
+                    </tr>
+
+                    <tr>
+                        <td>Kruskal</td>
+                        <td>O(E log E)</td>
+                        <td>
+                            Sorting all edges dominates the running time.
+                            Union-Find operations are nearly constant amortized time.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Prim (Min-Heap)</td>
+                        <td>O((V + E) log V)</td>
+                        <td>
+                            Each vertex and edge can cause heap operations.
+                        </td>
+                    </tr>
+
+                </table>
+
+            </div>
+
+        `;
+
+    }
+
+
+    createInputs();
+
+</script>
+
+</body>
+</html>
